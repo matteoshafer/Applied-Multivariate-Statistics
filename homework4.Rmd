@@ -1,0 +1,67 @@
+---
+title: "Homework 4"
+author: "Matteo Shafer"
+date: "1/31/2023"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+```
+
+## Read
+
+```{r, echo = FALSE}
+hematology <- read.table("C:/Users/matte/Downloads/hematology.txt") %>% as.matrix()
+beetles <- read.table("C:/Users/matte/Downloads/beetles.txt",header=TRUE)
+bone <-  read.table("C:/Users/matte/Downloads/bone.txt",header=TRUE)
+```
+
+## 1. Covariance Matrix
+
+```{r}
+covm1 <- data.frame(c(14, 8, 3), c(8,5,2), c(3,2,1)) %>%
+  as.matrix()
+covm2 <- data.frame(c(6,6,1), c(6,8,2), c(1,2,1)) %>%
+  as.matrix()
+```
+
+```{r}
+det(covm1) < det(covm2)
+```
+```{r}
+sum(diag(covm1)) > sum(diag(covm2))
+```
+
+This makes sense because the generalized variance takes the variance and the co variances while the total variance takes just the variance on the diagonal. This makes sense because it looks like Matrix 2 has more covariance between the variables meaning there is less total variance making the total variance less than Matrix 1. And for Matrix 1 has less covariance between the variables meaning there is more total variance making it greater than Matrix 2.
+
+## 2.Check Each Variable for Univariate Normality on Bone Dataset
+
+```{r}
+
+for(i in 1:(dim(bone)[2])) {
+  qqnorm(bone[,i])
+  shapiro.test(bone[,i]) %>%
+    print()
+}
+```
+
+Variable 1,2, 3, and 4 the univariate normality assumption is not violated because the qq-plot does not show significant departure from a normal distribution and the p-value for variable 1 the Shapiro-Wilk test is 0.336 > 0.05. For variable 2, the p-value for the Shapiro-Wilk test is 0.602 > 0.05. For variable 3, the p-value for the Shapiro-Wilk test is 0.5016 > 0.05. For variable 4,  the p-value for the Shapiro-Wilk test is 0.0927 > 0.05.Since none of the univariate normality assumptions were violated in univariate analyses, we can assume that the multivariate normality assumption is met.
+
+
+## 3. Check Each Variable for Univariate Normality on Hematology Data Set
+```{r}
+
+hematology <- hematology[2:dim(hematology)[1], 2:dim(hematology)[2]] %>%
+  apply(1:2, parse_number)
+
+for(i in 1:dim(hematology)[2]) {
+  qqnorm(hematology[,1])
+  print(shapiro.test(hematology[,i]))
+}
+```
+
+Variable 1, the univariate normality assumption is not violated because the qq-plot does not show  departure from a normal distribution and the p-value for the Shapiro-Wilk test is 0.1203 > 0.01. Variable 2, also doesn't show significant departuren. Also, the p-value for the Shapiro-Wilk test is .14 > 0.01. For variable 3, the univariate normality assumption is violated. Even though the qq-plot looks alright, the p-value for the Shapiro-Wilk test is 0.002 < 0.01. So we do not need to go any further and conclude that multivariate normality is violated.
+
+
